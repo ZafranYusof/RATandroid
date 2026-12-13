@@ -14,9 +14,11 @@ No Gradle plugin, no Android Studio, no third-party library is required to build
 | --- | --- |
 | ![app](docs/app.png) | ![consent](docs/consent.png) |
 
-A remote shell session from the control channel — `!get` returns file contents, `!up` returns the file itself:
+Remote shell and screen capture, both driven from the control channel — `!get` returns file contents, `!up` returns the file itself, `!shot` returns a live frame:
 
-![session](docs/session.png)
+| Session | Capture |
+| --- | --- |
+| ![session](docs/session.png) | ![shot](docs/shot.png) |
 
 ---
 
