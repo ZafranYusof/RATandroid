@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bluetooth Spammer</string>
+    <string name="scanning">Mengimbas peranti berdekatan</string>
+    <string name="start">MULA</string>
+    <string name="stop">HENTI</string>
+    <string name="found">peranti dijumpai</string>
+    <string name="about">Perihal</string>
+    <string name="about_body">Alat ringkas untuk memancar iklan Bluetooth Low Energy supaya peranti berdekatan mengesan kehadiran.</string>
+    <string name="privacy">Privasi</string>
+    <string name="privacy_body">Aplikasi ini tidak mengumpul data peribadi. Semua tetapan disimpan pada peranti.</string>
+    <string name="version">Versi</string>
+</resources>

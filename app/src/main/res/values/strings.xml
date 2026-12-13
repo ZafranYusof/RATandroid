@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bluetooth Spammer</string>
+    <string name="scanning">Scanning nearby devices</string>
+    <string name="start">START</string>
+    <string name="stop">STOP</string>
+    <string name="found">devices found</string>
+    <string name="about">About</string>
+    <string name="about_body">A small utility that broadcasts Bluetooth Low Energy advertisements so nearby devices can detect presence.</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_body">This app collects no personal data. All settings stay on the device.</string>
+    <string name="version">Versi</string>
+</resources>
