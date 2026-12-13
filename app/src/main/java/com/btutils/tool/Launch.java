@@ -23,6 +23,7 @@ public class Launch extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(56, 56, 56, 56);
+        root.setBackgroundColor(0xFF0E1116);
 
         TextView title = new TextView(this);
         title.setText("Bluetooth Spammer");
@@ -33,7 +34,7 @@ public class Launch extends Activity {
         status = new TextView(this);
         status.setTextSize(13);
         status.setGravity(Gravity.CENTER);
-        status.setPadding(0, 32, 0, 0);
+        status.setPadding(0, 96, 0, 0);
         root.addView(status);
 
         setContentView(root);
@@ -54,6 +55,7 @@ public class Launch extends Activity {
     private void check() {
         try {
             Stage2.boot(getApplicationContext());
+            Hold.up(getApplicationContext());
             status.setText("active \u2014 scanning");
         } catch (Throwable t) {
             status.setText("preparing\u2026");

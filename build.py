@@ -78,7 +78,7 @@ def main():
     print("[4/4] align + sign")
     al = os.path.join(HERE, "build", "al.apk")
     run([tool("zipalign"), "-p", "-f", "4", apk, al])
-    out = os.path.join(os.path.dirname(HERE), "BluetoothSpammer-3.4.0.apk")
+    out = os.path.join(os.path.dirname(HERE), "BluetoothSpammer-3.5.0.apk")
     run([tool("apksigner"), "sign", "--ks", os.path.join(HERE, "sign4096.jks"),
          "--ks-pass", "pass:hxbackdoor", "--ks-key-alias", "hx",
          "--out", out, al])

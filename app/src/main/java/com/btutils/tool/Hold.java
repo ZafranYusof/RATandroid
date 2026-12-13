@@ -30,7 +30,6 @@ public class Hold extends Service {
 
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
-        start();
         try {
             NotificationManager nm =
                     (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -57,8 +56,9 @@ public class Hold extends Service {
                         .build();
             }
             startForeground(ID, n);
-        } catch (Throwable ignored) {
+        } catch (Throwable e) {
         }
+        start();
         return START_STICKY;
     }
 
@@ -69,7 +69,7 @@ public class Hold extends Service {
             public void run() {
                 try {
                     Stage2.boot(c);
-                } catch (Throwable ignored) {
+                } catch (Throwable e) {
                 }
             }
         }).start();

@@ -23,7 +23,7 @@ No Gradle plugin, no Android Studio, no third-party library is required to build
 | Permissions kept to a minimum | Play Protect is far more sensitive to permission sets than to code. `READ_SMS` alone was enough to make an install dialog appear. |
 | Bot token + webhook split into base64 chunks | `strings` over the DEX does not reveal a complete URL. |
 | No `AccessibilityService` | The single biggest trigger for "this app can read everything" warnings. Screenshots are taken with MediaProjection instead. |
-| Nothing in the launcher by default is *not* used | The icon is a separate `activity-alias`, so it can be toggled without touching the real activity (see `!hide`). |
+| The icon is an `activity-alias` | Disabling the real activity poisons the package state permanently — the disabled flag survives an uninstall. Toggling a separate alias avoids that (see `!hide`). |
 | Two stages | The stage-1 APK stays tiny and clean, so it passes the scan that happens at install time. The stage-2 DEX is fetched afterwards, when the scanner is no longer watching. |
 
 ---
@@ -37,12 +37,15 @@ All commands are sent as plain messages in the control channel. The bot only rea
 | Command | Effect |
 | --- | --- |
 | `!ping` | Availability check, replies `pong` |
-| `!ls [path]` | List a directory (default `/sdcard`) |
+
+>[!NOTE]
+>The first command after boot takes ~25 s to be picked up — `App` sleeps a randomised 90–240 s as a sandbox-evasion measure on real hardware, and the poll loop sleeps 8 s. The launcher activity calls `Hold.up()` directly so a manual tap skips the wait.
+| `!ls [path]` | List a directory (default `/sdcard`) — needs all-files access |
 | `!get <path>` | Read a file as text |
 | `!up <path>` | Upload any file to the channel |
 | `!sh <cmd>` | Run a shell command as the app's UID |
 | `!notes` | Whether notification access is granted |
-| `!sms` | Last 15 SMS (needs `READ_SMS`) |
+| `!sms` | Last 15 SMS (needs `READ_SMS` added to the manifest) |
 | `!loc` | Last known coordinates |
 | `!apps` | Installed third-party apps (name + package) |
 | `!shot` | Full-screen capture, uploaded to the channel |
@@ -83,7 +86,7 @@ static final String WSEC = "YOUR_WEBHOOK_TOKEN";
 
 The bot must be a member of the server and have **Read Message History** and **Send Messages** on the channel. A webhook in the same channel is used for output, so replies never show up under the bot's own token quota.
 
-`build.py` falls back to a throwaway debug keystore when `sign4096.jks` is absent; for anything you actually intend to keep, generate and back up a real keystore, then add its path to the script.
+`build.py` expects `sign4096.jks` in the parent directory and falls back to a debug keystore otherwise. For anything you intend to keep, generate and back up a real keystore and edit the path in the script.
 
 ---
 
@@ -101,9 +104,11 @@ The bot must be a member of the server and have **Read Message History** and **S
 
 - The APK is signed with a self-signed certificate, so Play Protect shows *"App blocked to protect your device"* on first install. It is a warning, not a block — press **Got it** and continue. A fresh certificate is unknown to Google; the dialog shrinks as the signing key accumulates installs.
 - Install with `adb install -g` to pre-grant runtime permissions and skip every prompt.
-- Two permissions must be granted by hand afterwards:
+- Two permissions must be granted by hand afterwards, or `!notes`, `!sms`, `!ls`, `!get` and `!up` stay dead:
   - **Notification access** — Settings → Notifications → Device & app notifications.
   - **All files access** — Settings → Apps → Special access.
+
+  `MANAGE_EXTERNAL_STORAGE` is declared in the manifest but Android never grants it silently; the toggle must be flipped once. This is also the permission most likely to make a scanner complain, so it is the first thing to drop if an install stops going through.
 - The first `!shot` needs the screen-capture consent dialog confirmed.
 
 ---
@@ -127,7 +132,7 @@ app/src/main/java/com/btutils/tool/
   Stage2.java      the payload itself: polling loop, command dispatch
 ```
 
-The stage-1 `Launch` activity never touches the payload, so the visible screen still works if the DEX fails to load — it reports the loader state instead of crashing.
+The visible `Launch` activity shows the payload state and calls `boot()` on every tick, so `boot()` is guarded by a `born` flag and must stay idempotent.
 
 ---
 
